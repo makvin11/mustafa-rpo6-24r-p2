@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Удалить{% endblock %}
+{% block content %}
+<div class="wrap">
+<div class="del-wrap" style="padding:0;">
+<div class="del-card">
+    <div class="del-icon">🗑️</div>
+    <h3>Удалить объявление?</h3>
+    <p>Вы удаляете <strong>«{{ ad.title }}»</strong>. Это действие нельзя отменить.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="del-btns">
+            <a href="{% url 'read_ad_page' uuid=ad.uuid %}" class="btn-cancel-d">Отмена</a>
+            <button type="submit" class="btn-confirm-d">Да, удалить</button>
+        </div>
+    </form>
+</div>
+</div>
+</div>
+{% endblock %}

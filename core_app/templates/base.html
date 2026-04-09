@@ -1,0 +1,98 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{% endblock %} | KaspiBoard</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<div class="mobile-app-bar">
+    <a href="{% url 'home_page' %}" class="app-logo"><em>Kaspi</em>Board</a>
+    <div style="display:flex;gap:7px;">
+        <a href="{% url 'search_page' %}" class="app-icon-btn">🔍</a>
+        {% if user.is_authenticated %}<a href="{% url 'profile_page' %}" class="app-icon-btn">👤</a>
+        {% else %}<a href="{% url 'login_page' %}" class="app-icon-btn">👤</a>{% endif %}
+    </div>
+</div>
+
+<div class="ticker">
+    <div class="ticker-inner">
+        <span class="ticker-item"><span class="ticker-dot"></span>Все объявления Казахстана</span>
+        <span class="ticker-item"><span class="ticker-dot"></span>Алматы · Астана · Шымкент · Қарағанды · Актобе</span>
+        <span class="ticker-item"><span class="ticker-dot"></span>Электроника · Авто · Недвижимость · Работа</span>
+        <span class="ticker-item"><span class="ticker-dot"></span>Все объявления Казахстана</span>
+        <span class="ticker-item"><span class="ticker-dot"></span>Алматы · Астана · Шымкент · Қарағанды · Актобе</span>
+        <span class="ticker-item"><span class="ticker-dot"></span>Электроника · Авто · Недвижимость · Работа</span>
+    </div>
+</div>
+
+<header class="header">
+    <div class="header-top">
+        <a href="{% url 'home_page' %}" class="logo"><em>Kaspi</em>Board</a>
+        <form action="{% url 'search_results' %}" method="get" class="header-search">
+            <span class="si">🔍</span>
+            <input name="q" type="text" placeholder="Поиск объявлений..." value="{{ request.GET.q }}">
+        </form>
+        <div class="header-actions">
+            {% if user.is_authenticated %}
+                <a href="{% url 'profile_page' %}" class="btn-h">👤 {{ user.username }}</a>
+                <a href="{% url 'logout_view' %}" class="btn-h">Выйти</a>
+            {% else %}
+                <a href="{% url 'login_page' %}" class="btn-h">Войти</a>
+                <a href="{% url 'register_page' %}" class="btn-h">Регистрация</a>
+            {% endif %}
+            <a href="{% url 'ad_create' %}" class="btn-h btn-h-blue">+ Подать объявление</a>
+        </div>
+    </div>
+    <div class="header-nav">
+        <div class="header-nav-inner">
+            <a href="{% url 'all_ads_page' %}" class="nav-link {% if request.resolver_match.url_name == 'all_ads_page' %}act{% endif %}">Все объявления</a>
+            {% for category in categories %}
+            <a href="{% url 'ads_by_category' pk=category.pk %}" class="nav-link {% if request.resolver_match.url_name == 'ads_by_category' and request.resolver_match.kwargs.pk == category.pk %}act{% endif %}">{{ category.name }}</a>
+            {% endfor %}
+        </div>
+    </div>
+</header>
+
+<main>
+    {% if messages %}
+    <div class="msgs">
+        {% for m in messages %}
+        <div class="msg msg-{% if m.tags == 'success' %}success{% else %}error{% endif %}">
+            {% if m.tags == 'success' %}✅{% else %}❌{% endif %} {{ m }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+</main>
+
+<nav class="mobile-bottom-nav">
+    <a href="{% url 'home_page' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'home_page' %}active{% endif %}">
+        <span class="nav-icon">🏠</span><span class="nav-label">Главная</span>
+    </a>
+    <a href="{% url 'all_ads_page' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'all_ads_page' %}active{% endif %}">
+        <span class="nav-icon">📋</span><span class="nav-label">Все</span>
+    </a>
+    <a href="{% url 'ad_create' %}" class="bottom-nav-item bottom-nav-post">
+        <span class="nav-icon">＋</span><span class="nav-label">Подать</span>
+    </a>
+    <a href="{% url 'search_page' %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'search_page' %}active{% endif %}">
+        <span class="nav-icon">🔍</span><span class="nav-label">Поиск</span>
+    </a>
+    <a href="{% if user.is_authenticated %}{% url 'profile_page' %}{% else %}{% url 'login_page' %}{% endif %}" class="bottom-nav-item {% if request.resolver_match.url_name == 'profile_page' %}active{% endif %}">
+        <span class="nav-icon">👤</span><span class="nav-label">Профиль</span>
+    </a>
+</nav>
+
+<footer class="footer">
+    <a href="{% url 'home_page' %}" class="logo"><em>Kaspi</em>Board</a>
+    <span class="footer-copy">&copy; KaspiBoard 2026. Все права защищены.</span>
+</footer>
+
+<script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>
